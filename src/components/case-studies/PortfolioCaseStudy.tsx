@@ -11,6 +11,7 @@ import {
   type CaseStudyProcessStep,
 } from "@/components/case-studies/CaseStudySections";
 import CaseStudyHeroMedia from "@/components/case-studies/CaseStudyHeroMedia";
+import CaseStudyCatalogueCta from "@/components/case-studies/CaseStudyCatalogueCta";
 import { publicFileExists } from "@/lib/media";
 import type { Project } from "@/lib/projects";
 import { TESTIMONIALS } from "@/lib/testimonials";
@@ -57,6 +58,19 @@ const PROCESS_PLACEHOLDERS: CaseStudyProcessStep[] = [
   { label: "Color & Typography", note: "Placeholder - Color and type choices for the visual language." },
   { label: "Refinement", note: "Placeholder - Final adjustments that brought the direction together." },
 ];
+
+/** Case studies that link to an external interactive catalogue, shown right after Final Work. */
+const CATALOGUE_CTA_BY_SLUG: Record<
+  string,
+  { heading: string; description: string; label: string; href: string }
+> = {
+  proactive: {
+    heading: "Explore the Full Catalogue",
+    description: "Browse all 40 pages in an interactive digital catalogue.",
+    label: "View Catalogue",
+    href: "https://heyzine.com/flip-book/90f7dca8ac.html",
+  },
+};
 
 /** Hero media per project: a still that paints first, and a video that plays over it. */
 const HERO_MEDIA_BY_SLUG: Record<
@@ -259,6 +273,7 @@ const COPY_BY_SLUG: Record<string, CaseStudyCopy> = {
 export default function PortfolioCaseStudy({ project }: { project: Project }) {
   const heroMedia = HERO_MEDIA_BY_SLUG[project.slug];
   const copy = COPY_BY_SLUG[project.slug];
+  const catalogueCta = CATALOGUE_CTA_BY_SLUG[project.slug];
   const hasDescription = Boolean(project.shortDescription?.trim());
   const feedbackName = CLIENT_FEEDBACK_BY_SLUG[project.slug];
   const feedback = feedbackName
@@ -318,6 +333,7 @@ export default function PortfolioCaseStudy({ project }: { project: Project }) {
         image={finalWorkImage}
         alt={project.title}
       />
+      {catalogueCta ? <CaseStudyCatalogueCta {...catalogueCta} /> : null}
       <CaseStudyText title="Outcome">{copy?.outcome ?? PLACEHOLDER.outcome}</CaseStudyText>
       <CaseStudyClientFeedback
         testimonial={feedback}
