@@ -51,6 +51,10 @@ export default function WorkPage() {
                       placeholder={isMobile ? "empty" : "blur"}
                       blurDataURL={isMobile ? undefined : "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAn/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBEQACEQAD8QAf/9k="}
                       className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      // A thumbnail that is not supplied yet leaves the empty card, not a broken-image icon.
+                      onError={(event) => {
+                        event.currentTarget.style.visibility = "hidden";
+                      }}
                     />
                   </div>
                   <CardContent className="p-4">

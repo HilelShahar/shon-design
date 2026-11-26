@@ -151,6 +151,19 @@ export const projects: Project[] = [
     shortDescriptionRtl: true,
     shortDescriptionPending: true,
   },
+  {
+    slug: "proactive",
+    title: "ProActive Alpha Catalogue 2026",
+    year: 2026,
+    cover: "/media/proactive/thumbnail.jpg",
+    longImage: "/media/proactive/final-work.jpg",
+    shortDescription:
+      "A 40-page product catalogue designed within ProActive’s existing brand identity, transforming complex product information into a clear and cohesive editorial experience.",
+    tags: ["Editorial Design", "Print Design", "Typography", "Layout Design"],
+    role: "Graphic & Editorial Designer",
+    category: "Editorial / Print Design",
+    deliverables: "Product Catalogue / Editorial Layout / Typography",
+  },
 
   // === Extra placeholders — swap titles/years/images when ready ===
 

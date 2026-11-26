@@ -11,6 +11,7 @@ import {
   type CaseStudyProcessStep,
 } from "@/components/case-studies/CaseStudySections";
 import CaseStudyHeroMedia from "@/components/case-studies/CaseStudyHeroMedia";
+import { publicFileExists } from "@/lib/media";
 import type { Project } from "@/lib/projects";
 import { TESTIMONIALS } from "@/lib/testimonials";
 
@@ -41,7 +42,14 @@ const PLACEHOLDER = {
 const CLIENT_FEEDBACK_BY_SLUG: Record<string, string> = {
   "dolev-dadon-single-cover": "דולב דדון",
   "studio-movimiento-branding": "יעל ק.",
+  proactive: "מיה ר.",
 };
+
+/** Case studies that ship before their media. Files that are missing fall back to the existing placeholders. */
+const LATE_MEDIA_SLUGS = new Set(["proactive"]);
+
+/** Case studies that do not show the Client Feedback placeholder. */
+const HIDE_FEEDBACK_PLACEHOLDER_SLUGS = new Set(["ice-cream-branding-selek"]);
 
 const PROCESS_PLACEHOLDERS: CaseStudyProcessStep[] = [
   { label: "Exploration", note: "Placeholder - Early ideas, references, and visual experiments." },
@@ -80,6 +88,11 @@ const HERO_MEDIA_BY_SLUG: Record<
     },
     grain: true,
     crossfade: true,
+  },
+  // The still paints first and the video plays over it, as on the other heroes.
+  proactive: {
+    still: "/media/proactive/hero.jpg",
+    video: "/media/proactive/hero.mp4",
   },
 };
 
@@ -198,6 +211,49 @@ const COPY_BY_SLUG: Record<string, CaseStudyCopy> = {
     outcome: "",
     reflection: "",
   },
+  proactive: {
+    goal:
+      "Create a professional, easy-to-navigate catalogue that clearly presents the company's products and supports its sales and distribution efforts.",
+    constraints:
+      "Balance dense product information, technical specifications and imagery while maintaining readability, visual consistency and alignment with the existing brand identity and client requirements.",
+    direction:
+      "Working within the existing brand identity, I developed a progressive color system and strong typographic hierarchy to distinguish product categories and improve navigation.",
+    process:
+      "Translating the client's product structure and technical requirements into a cohesive editorial system, balancing information density with clarity and visual consistency.",
+    processSteps: [
+      {
+        label: "Visual Hierarchy",
+        note: "Guiding the reader through headings, product imagery and technical specifications.",
+        // The file keeps its original name so the media list stays as agreed.
+        image: "/media/proactive/information-architecture.png",
+        alt: "ProActive catalogue visual hierarchy",
+      },
+      {
+        label: "Grid & Composition",
+        note: "Balancing product imagery and detailed information within complex, content-heavy layouts.",
+        image: "/media/proactive/composition.png",
+        alt: "ProActive catalogue grid and composition",
+      },
+      {
+        label: "Color & Typography",
+        note: "Using gradual transitions derived from the existing brand palette and contrasting type weights to improve readability and category recognition.",
+        image: "/media/proactive/color-typography.png",
+        alt: "ProActive catalogue color and typography",
+      },
+      {
+        label: "Graphic Language",
+        note: "Establishing a consistent visual language across category openings, product pages and technical layouts.",
+        image: "/media/proactive/graphic-language.png",
+        alt: "ProActive catalogue graphic language",
+      },
+    ],
+    finalWork:
+      "A complete 40-page product catalogue showcasing a cohesive editorial system across multiple product categories.",
+    outcome:
+      "A professional, easy-to-navigate product catalogue that balances technical complexity with visual clarity while staying true to the existing brand identity.",
+    reflection:
+      "This project reinforced the importance of hierarchy, consistency and composition when designing with complex information. It highlighted how visual design can serve both aesthetic and functional purposes.",
+  },
 };
 
 export default function PortfolioCaseStudy({ project }: { project: Project }) {
@@ -208,15 +264,26 @@ export default function PortfolioCaseStudy({ project }: { project: Project }) {
   const feedback = feedbackName
     ? TESTIMONIALS.find((item) => item.name === feedbackName)
     : undefined;
+  // Files supplied later are only used once they exist, so nothing requests a missing asset.
+  const lateMedia = LATE_MEDIA_SLUGS.has(project.slug);
+  const available = (src?: string) =>
+    src && (!lateMedia || publicFileExists(src)) ? src : undefined;
+  const heroStill = available(heroMedia?.still);
+  const processSteps = copy?.processSteps?.map((step) => ({ ...step, image: available(step.image) }));
+  const finalWorkImage = available(
+    project.slug === "studio-movimiento-branding"
+      ? "/media/movimiento/movimiento-final-work.jpg"
+      : project.longImage,
+  );
   return (
     <CaseStudyFrame>
       <CaseStudyTitleHero
         title={project.title}
         tags={project.tags}
         media={
-          heroMedia ? (
+          heroMedia && heroStill ? (
             <CaseStudyHeroMedia
-              still={heroMedia.still}
+              still={heroStill}
               video={heroMedia.video}
               lockup={heroMedia.lockup}
               grain={heroMedia.grain}
@@ -242,24 +309,20 @@ export default function PortfolioCaseStudy({ project }: { project: Project }) {
       <CaseStudyCreativeDirection>{copy?.direction ?? PLACEHOLDER.direction}</CaseStudyCreativeDirection>
       <CaseStudyProcess
         intro={copy?.process ?? PLACEHOLDER.process}
-        steps={copy?.processSteps ?? PROCESS_PLACEHOLDERS}
+        steps={processSteps ?? PROCESS_PLACEHOLDERS}
         mediaFrameClass={project.slug === "dolev-dadon-single-cover" ? "dolev-process-media" : undefined}
         processClassName={project.slug === "dolev-dadon-single-cover" ? "dolev-process-three" : undefined}
       />
       <CaseStudyFinalWork
         intro={copy?.finalWork ?? PLACEHOLDER.finalWork}
-        image={
-          project.slug === "studio-movimiento-branding"
-            ? "/media/movimiento/movimiento-final-work.jpg"
-            : project.longImage
-        }
+        image={finalWorkImage}
         alt={project.title}
       />
       <CaseStudyText title="Outcome">{copy?.outcome ?? PLACEHOLDER.outcome}</CaseStudyText>
       <CaseStudyClientFeedback
         testimonial={feedback}
         note={
-          feedback || project.slug === "ice-cream-branding-selek"
+          feedback || HIDE_FEEDBACK_PLACEHOLDER_SLUGS.has(project.slug)
             ? undefined
             : PLACEHOLDER.feedback
         }
