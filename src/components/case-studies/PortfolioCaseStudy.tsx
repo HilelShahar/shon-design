@@ -110,12 +110,11 @@ const HERO_MEDIA_BY_SLUG: Record<
     crossfade: true,
   },
   // The project mockup paints first and the 3:2 film plays over it, both full-bleed with the
-  // same focal point. The film loops and starts muted. `?v=` makes browsers fetch the current
-  // file instead of a cached earlier version of hero.mp4.
+  // same focal point. The film plays once, holds its last frame, and starts muted.
+  // `?v=` makes browsers fetch the current file instead of a cached earlier version of hero.mp4.
   proactive: {
     still: "/media/proactive/hero.jpg",
-    video: "/media/proactive/hero.mp4?v=4",
-    loop: true,
+    video: "/media/proactive/hero.mp4?v=5",
     sound: true,
     frame: "catalogue",
   },

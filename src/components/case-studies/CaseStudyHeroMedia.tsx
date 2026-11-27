@@ -16,7 +16,9 @@ import { createPortal } from "react-dom";
  *
  * Optional, per hero: `loop` repeats the film, `sound` adds a mute control for a
  * film that carries audio (always starts muted), and `frame` names a focal point
- * for the cover crop. Heroes that omit them are unchanged.
+ * for the cover crop. A sound film without `loop` still plays once per visit:
+ * scrolling away pauses it, and coming back never starts it over. Heroes that
+ * omit these options are unchanged.
  *
  * An optional line is a late campaign title for one hero. Other heroes omit it.
  * Movimiento also passes `crossfade`: two copies of the same film dissolve into
@@ -339,6 +341,8 @@ export default function CaseStudyHeroMedia({
   frame?: "catalogue";
 }) {
   const ref = useRef<HTMLVideoElement>(null);
+  // Set when a non-looping film reaches its end, so scroll and unmute never replay it.
+  const playedOut = useRef(false);
   const frameClass = frame ? ` hero-frame-${frame}` : "";
   const [soundHost, setSoundHost] = useState<HTMLElement | null>(null);
   const [soundOn, setSoundOn] = useState(false);
@@ -415,14 +419,20 @@ export default function CaseStudyHeroMedia({
 
   // Play only while the hero is on screen and the tab is visible, so the sound
   // never keeps running under the page. Also retries after a touch when the
-  // browser refused autoplay (iOS Low Power Mode).
+  // browser refused autoplay (iOS Low Power Mode). A film that does not loop
+  // plays through once: leaving and returning resumes it, and the end holds.
   useEffect(() => {
     const el = ref.current;
     if (!soundActive || !soundHost || !el) return;
     const node: HTMLVideoElement = el;
     let visible = true;
+    playedOut.current = false;
 
+    function finished() {
+      return playedOut.current || node.ended;
+    }
     function sync() {
+      if (finished()) return;
       if (visible && !document.hidden) {
         if (node.paused && node.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
           node.play().catch(() => {});
@@ -432,7 +442,12 @@ export default function CaseStudyHeroMedia({
       }
     }
     function onGesture() {
-      if (visible && node.paused) node.play().catch(() => {});
+      if (finished() || !visible || !node.paused) return;
+      node.play().catch(() => {});
+    }
+    function onEnded() {
+      playedOut.current = true;
+      node.pause();
     }
     function onPlaying() {
       setReady(true);
@@ -452,12 +467,14 @@ export default function CaseStudyHeroMedia({
     window.addEventListener("pointerdown", onGesture, { passive: true });
     window.addEventListener("touchstart", onGesture, { passive: true });
     node.addEventListener("playing", onPlaying);
+    node.addEventListener("ended", onEnded);
     return () => {
       observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
       window.removeEventListener("pointerdown", onGesture);
       window.removeEventListener("touchstart", onGesture);
       node.removeEventListener("playing", onPlaying);
+      node.removeEventListener("ended", onEnded);
     };
   }, [soundActive, soundHost]);
 
@@ -469,7 +486,7 @@ export default function CaseStudyHeroMedia({
     node.muted = !turnOn;
     if (turnOn) node.volume = 1;
     setSoundOn(turnOn);
-    if (node.paused) node.play().catch(() => {});
+    if (node.paused && !node.ended && !playedOut.current) node.play().catch(() => {});
   }
 
   useEffect(() => {
