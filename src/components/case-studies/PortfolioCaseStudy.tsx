@@ -238,25 +238,24 @@ const COPY_BY_SLUG: Record<string, CaseStudyCopy> = {
       {
         label: "Visual Hierarchy",
         note: "Guiding the reader through headings, product imagery and technical specifications.",
-        // The file keeps its original name so the media list stays as agreed.
-        image: "/media/proactive/information-architecture.png",
-        alt: "ProActive catalogue visual hierarchy",
+        image: "/media/proactive/visual-hierarchy-wireframe.png",
+        alt: "Wireframe of a ProActive catalogue page showing the visual hierarchy of headings, images and specification tables",
       },
       {
         label: "Grid & Composition",
-        note: "Balancing product imagery and detailed information within complex, content-heavy layouts.",
-        image: "/media/proactive/composition.png",
-        alt: "ProActive catalogue grid and composition",
+        note: "Adapting layouts to varying product quantities, technical specifications and client requirements while maintaining visual balance and consistency.",
+        image: "/media/proactive/composition-wireframe.png",
+        alt: "Wireframes of the two column, three column and flexible catalogue page layouts",
       },
       {
         label: "Color & Typography",
-        note: "Using gradual transitions derived from the existing brand palette and contrasting type weights to improve readability and category recognition.",
+        note: "Combining Light and XBold within headings, using category colors for emphasis and varied type weights to establish a clear visual hierarchy.",
         image: "/media/proactive/color-typography.png",
         alt: "ProActive catalogue color and typography",
       },
       {
         label: "Graphic Language",
-        note: "Establishing a consistent visual language across category openings, product pages and technical layouts.",
+        note: "Extending the existing brand identity through functional graphic elements, angled cuts, structured tables and subtle industrial imagery.",
         image: "/media/proactive/graphic-language.png",
         alt: "ProActive catalogue graphic language",
       },
