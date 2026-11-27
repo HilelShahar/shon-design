@@ -1450,6 +1450,55 @@
   user-select: none;
 }
 
+/*
+ * ProActive: the 3:2 film and its poster fill the hero edge to edge (object-fit: cover,
+ * no stretching). Only one axis ever has slack, so one focal point covers every size.
+ *  - Wider than 3:2 (desktop): trims top and bottom. 35% puts the visible window at about
+ *    5% to 90% of the film's height, which holds both opened brochures at the end of the
+ *    animation (top edge near 5%, lower edge near 90%).
+ *  - Narrower than 3:2 (tablet portrait, phones): trims the sides. 58% centres the window
+ *    on the brochures, which sit between 20% and 86% of the width through the whole film.
+ */
+.case-study-hero-media.hero-frame-catalogue {
+  object-position: 58% 35%;
+}
+
+/*
+ * Mute / unmute control for a hero film with audio. Same glass pill as the nav,
+ * with the page background behind it so the icon reads on a bright frame too.
+ */
+.case-study-hero-sound {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: hsl(var(--background) / 0.6);
+  color: rgb(255 255 255 / 0.8);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+  cursor: pointer;
+  transition: color 200ms ease, background-color 200ms ease;
+}
+
+.case-study-hero-sound:hover {
+  color: #fff;
+  background: hsl(var(--background) / 0.8);
+}
+
+.case-study-hero-sound:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.8);
+  outline-offset: 2px;
+}
+
 .case-study-hero-video {
   opacity: 0;
   transition: opacity 300ms ease;
@@ -1638,6 +1687,13 @@
   .case-study-hero-visual.has-media {
     --hero-focus: 50% 56%;
     height: calc(5rem + 66vw);
+  }
+
+  /* On phones the media is a band at the top; the control sits at the band's lower corner. */
+  .case-study-hero-sound {
+    top: calc(5rem + 66vw - 3.75rem);
+    right: 1rem;
+    bottom: auto;
   }
 
   .case-study-hero.has-media .zach-hero-layout {

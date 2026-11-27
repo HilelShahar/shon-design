@@ -82,6 +82,12 @@ const HERO_MEDIA_BY_SLUG: Record<
     grain?: boolean;
     /** Soft crossfade between two copies. Movimiento only. */
     crossfade?: boolean;
+    /** Native loop. */
+    loop?: boolean;
+    /** Film carries audio: starts muted, with a mute / unmute control. */
+    sound?: boolean;
+    /** Named focal point for the cover crop, defined in globals.css (`hero-frame-<name>`). */
+    frame?: "catalogue";
   }
 > = {
   "dolev-dadon-single-cover": {
@@ -103,10 +109,15 @@ const HERO_MEDIA_BY_SLUG: Record<
     grain: true,
     crossfade: true,
   },
-  // The still paints first and the video plays over it, as on the other heroes.
+  // The project mockup paints first and the 3:2 film plays over it, both full-bleed with the
+  // same focal point. The film loops and starts muted. `?v=` makes browsers fetch the current
+  // file instead of a cached earlier version of hero.mp4.
   proactive: {
     still: "/media/proactive/hero.jpg",
-    video: "/media/proactive/hero.mp4",
+    video: "/media/proactive/hero.mp4?v=4",
+    loop: true,
+    sound: true,
+    frame: "catalogue",
   },
 };
 
@@ -302,6 +313,9 @@ export default function PortfolioCaseStudy({ project }: { project: Project }) {
               lockup={heroMedia.lockup}
               grain={heroMedia.grain}
               crossfade={heroMedia.crossfade}
+              loop={heroMedia.loop}
+              sound={heroMedia.sound}
+              frame={heroMedia.frame}
             />
           ) : undefined
         }

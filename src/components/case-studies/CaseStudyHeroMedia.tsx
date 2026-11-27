@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { Volume2, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 /**
  * Still + one-shot opening video for a case study hero.
@@ -11,6 +13,10 @@ import { useEffect, useRef, useState } from "react";
  * It plays once (no loop) and rests on its final frame. Nothing restarts it:
  * `start` runs a single time per mount, and the video stays visible after it ends.
  * Both layers share one class, so size, object-fit and object-position match.
+ *
+ * Optional, per hero: `loop` repeats the film, `sound` adds a mute control for a
+ * film that carries audio (always starts muted), and `frame` names a focal point
+ * for the cover crop. Heroes that omit them are unchanged.
  *
  * An optional line is a late campaign title for one hero. Other heroes omit it.
  * Movimiento also passes `crossfade`: two copies of the same film dissolve into
@@ -314,6 +320,9 @@ export default function CaseStudyHeroMedia({
   lockup,
   grain = false,
   crossfade = false,
+  loop = false,
+  sound = false,
+  frame,
 }: {
   still: string;
   video: string;
@@ -322,8 +331,17 @@ export default function CaseStudyHeroMedia({
   grain?: boolean;
   /** Dissolve two copies into a continuous loop. Other heroes omit it. */
   crossfade?: boolean;
+  /** Repeat the film with the browser's native loop. */
+  loop?: boolean;
+  /** Film has audio: start muted and show a mute / unmute control once it plays. */
+  sound?: boolean;
+  /** Named focal point for the cover crop. Still and video share it. */
+  frame?: "catalogue";
 }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const frameClass = frame ? ` hero-frame-${frame}` : "";
+  const [soundHost, setSoundHost] = useState<HTMLElement | null>(null);
+  const [soundOn, setSoundOn] = useState(false);
   // Starts false so the server render and first paint are the still only. The
   // video element is not mounted (and not downloaded) under reduced motion.
   const [motionOk, setMotionOk] = useState(false);
@@ -386,6 +404,74 @@ export default function CaseStudyHeroMedia({
     };
   }, [crossfade, motionOk, failed]);
 
+  // Film with sound. The control is portaled into the hero section, outside the
+  // aria-hidden visual, so it stays reachable by keyboard and assistive tech.
+  const soundActive = sound && !crossfade && motionOk && !failed;
+
+  useEffect(() => {
+    const node = ref.current;
+    setSoundHost(soundActive && node ? (node.closest(".case-study-hero") as HTMLElement | null) : null);
+  }, [soundActive]);
+
+  // Play only while the hero is on screen and the tab is visible, so the sound
+  // never keeps running under the page. Also retries after a touch when the
+  // browser refused autoplay (iOS Low Power Mode).
+  useEffect(() => {
+    const el = ref.current;
+    if (!soundActive || !soundHost || !el) return;
+    const node: HTMLVideoElement = el;
+    let visible = true;
+
+    function sync() {
+      if (visible && !document.hidden) {
+        if (node.paused && node.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+          node.play().catch(() => {});
+        }
+      } else if (!node.paused) {
+        node.pause();
+      }
+    }
+    function onGesture() {
+      if (visible && node.paused) node.play().catch(() => {});
+    }
+    function onPlaying() {
+      setReady(true);
+      window.removeEventListener("pointerdown", onGesture);
+      window.removeEventListener("touchstart", onGesture);
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      },
+      { threshold: 0 },
+    );
+    observer.observe(soundHost);
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("pointerdown", onGesture, { passive: true });
+    window.addEventListener("touchstart", onGesture, { passive: true });
+    node.addEventListener("playing", onPlaying);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("pointerdown", onGesture);
+      window.removeEventListener("touchstart", onGesture);
+      node.removeEventListener("playing", onPlaying);
+    };
+  }, [soundActive, soundHost]);
+
+  function toggleSound() {
+    const node = ref.current;
+    if (!node) return;
+    // Set synchronously inside the tap, which is what iOS Safari requires.
+    const turnOn = node.muted;
+    node.muted = !turnOn;
+    if (turnOn) node.volume = 1;
+    setSoundOn(turnOn);
+    if (node.paused) node.play().catch(() => {});
+  }
+
   useEffect(() => {
     const nodeEl = ref.current;
     if (crossfade || !lockup || !motionOk || failed || !nodeEl) return;
@@ -445,7 +531,7 @@ export default function CaseStudyHeroMedia({
   return (
     <>
       <Image
-        className="case-study-hero-media"
+        className={`case-study-hero-media${frameClass}`}
         src={reduce && lockup ? lockup.rest : still}
         alt=""
         fill
@@ -469,9 +555,10 @@ export default function CaseStudyHeroMedia({
       {!crossfade && motionOk && !failed ? (
         <video
           ref={ref}
-          className={ready ? "case-study-hero-media case-study-hero-video is-ready" : "case-study-hero-media case-study-hero-video"}
+          className={`${ready ? "case-study-hero-media case-study-hero-video is-ready" : "case-study-hero-media case-study-hero-video"}${frameClass}`}
           src={video}
           autoPlay
+          loop={loop}
           muted
           playsInline
           preload="auto"
@@ -481,6 +568,23 @@ export default function CaseStudyHeroMedia({
           tabIndex={-1}
         />
       ) : null}
+      {soundHost && ready
+        ? createPortal(
+            <button
+              type="button"
+              className="case-study-hero-sound"
+              onClick={toggleSound}
+              aria-label={soundOn ? "Mute sound" : "Unmute sound"}
+            >
+              {soundOn ? (
+                <Volume2 size={20} strokeWidth={1.8} aria-hidden="true" />
+              ) : (
+                <VolumeX size={20} strokeWidth={1.8} aria-hidden="true" />
+              )}
+            </button>,
+            soundHost,
+          )
+        : null}
       {grain ? (
         <div className={motionOk ? "movimiento-grain is-live" : "movimiento-grain"} aria-hidden="true" />
       ) : null}
