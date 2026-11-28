@@ -1699,6 +1699,19 @@
   .case-study-hero.has-media .zach-hero-layout {
     padding-top: calc(5rem + 66vw + 1.75rem);
   }
+
+  /* One gap under the title. The 1rem holds the title glow, which draws past the copy. */
+  .zach-hero-layout {
+    padding-bottom: 1rem;
+  }
+
+  .zach-hero-copy {
+    padding-bottom: 0;
+  }
+
+  .zach-hero + .zach-block {
+    padding-top: 2.5rem;
+  }
 }
 
 /* Shared hero type. Same face as Salif; the block grows with the copy. */
