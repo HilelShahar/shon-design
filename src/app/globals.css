@@ -936,6 +936,27 @@
 
 .salif-vinyl video {
   z-index: 1;
+  opacity: 0;
+}
+
+.salif-vinyl.is-playing video {
+  opacity: 1;
+}
+
+/* Opening pose is in the document. The settled pose waits underneath and
+   takes over when the film ends. Reduced motion shows the settled pose. */
+.salif-vinyl img.salif-vinyl-end {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.salif-vinyl.is-settled img.salif-vinyl-start {
+  visibility: hidden;
+}
+
+.salif-vinyl.is-settled img.salif-vinyl-end {
+  visibility: visible;
 }
 
 .salif-dust {
@@ -948,6 +969,15 @@
 @media (prefers-reduced-motion: reduce) {
   .salif-dust {
     display: none;
+  }
+
+  .salif-vinyl img.salif-vinyl-start,
+  .salif-vinyl video {
+    visibility: hidden;
+  }
+
+  .salif-vinyl img.salif-vinyl-end {
+    visibility: visible;
   }
 }
 

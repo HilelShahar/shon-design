@@ -86,6 +86,7 @@ function ZachSkyVideo() {
       loop
       playsInline
       preload="auto"
+      {...{ fetchPriority: "low" }}
       onCanPlay={(event) => {
         const video = event.currentTarget;
         video.muted = true;

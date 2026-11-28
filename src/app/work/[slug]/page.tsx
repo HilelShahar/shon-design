@@ -2,6 +2,7 @@
 import { notFound } from "next/navigation";
 import { projects } from "@/lib/projects";
 import PortfolioCaseStudy from "@/components/case-studies/PortfolioCaseStudy";
+import SalifVinylHints from "@/components/SalifVinylHints";
 import ZachCaseStudy from "@/components/case-studies/ZachCaseStudy";
 
 type Params = { slug: string };
@@ -16,7 +17,12 @@ export default async function ProjectPage({ params }: Props) {
   if (!project) notFound();
 
   if (slug === "zach-track-design") {
-    return <ZachCaseStudy project={project} />;
+    return (
+      <>
+        <SalifVinylHints />
+        <ZachCaseStudy project={project} />
+      </>
+    );
   }
 
   return <PortfolioCaseStudy project={project} />;
