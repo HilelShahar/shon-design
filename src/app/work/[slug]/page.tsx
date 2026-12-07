@@ -17,11 +17,13 @@ export default async function ProjectPage({ params }: Props) {
   if (!project) notFound();
 
   if (slug === "zach-track-design") {
+    // One element. A fragment whose first child is the hoisted preload link
+    // gives Next nothing on the page to scroll, so the previous scroll offset stays.
     return (
-      <>
+      <div>
         <SalifVinylHints />
         <ZachCaseStudy project={project} />
-      </>
+      </div>
     );
   }
 

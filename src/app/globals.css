@@ -943,6 +943,24 @@
   opacity: 1;
 }
 
+.salif-vinyl-play {
+  pointer-events: auto;
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 78%;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(20, 8, 4, 0.55);
+  color: white;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
 /* Opening pose is in the document. The settled pose waits underneath and
    takes over when the film ends. Reduced motion shows the settled pose. */
 .salif-vinyl img.salif-vinyl-end {
