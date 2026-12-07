@@ -934,13 +934,25 @@
   z-index: 1;
 }
 
-.salif-vinyl video {
-  z-index: 1;
-  opacity: 0;
+.salif-vinyl img.salif-vinyl-start {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
 }
 
-.salif-vinyl.is-playing video {
-  opacity: 1;
+.salif-vinyl.is-playing img.salif-vinyl-start {
+  visibility: hidden;
+}
+
+.salif-vinyl video {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .salif-vinyl-play {
@@ -961,8 +973,8 @@
   cursor: pointer;
 }
 
-/* Opening pose is in the document. The settled pose waits underneath and
-   takes over when the film ends. Reduced motion shows the settled pose. */
+/* The opening still covers the video until playback starts. After that the
+   video stays up, including its last frame. Reduced motion shows the settled pose. */
 .salif-vinyl img.salif-vinyl-end {
   position: absolute;
   inset: 0;
